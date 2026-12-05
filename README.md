@@ -1,5 +1,7 @@
 # Inbox → CRM: messy messages into clean contacts
 
+[![Tests](https://github.com/enxo7899/inbox-to-crm/actions/workflows/pages.yml/badge.svg)](https://github.com/enxo7899/inbox-to-crm/actions/workflows/pages.yml) [![Live demo](https://img.shields.io/badge/live%20demo-open-2149c4)](https://enxo7899.github.io/inbox-to-crm/) [![MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
+
 Turns enquiries arriving by **email, WhatsApp and web forms**, in **English, Italian and Albanian**, into clean CRM contacts: real names, phone numbers in international format, budgets with currency, what the person wants and where. The same person writing on three channels becomes **one** contact, and anything unclear goes to a **review queue** instead of polluting the CRM.
 
 Accuracy is **measured**, not claimed: 98% of fields correct on messages the rules never saw.
