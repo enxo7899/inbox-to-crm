@@ -109,11 +109,13 @@ export function extractName(text) {
 export const INTENT_RULES = [
   ["list", /\b(sell my|vendere la mia|vendere|te shes|dua te shes|shitje|jap me qera|dua te jap|affittare il mio|to let my|rent out)\b/],
   ["viewing", /\b(viewing|view the|view it|can we view|could we view|see the|can i see|visit|visitare|vedere|ta shoh|ta shihni|te shoh)\b/],
-  ["rent", /\b(rent|renting|rental|let|affitto|in affitto|qera|me qera|qira|me qira|holiday let)\b/],
+  ["rent", /\b(rent|renting|rental|to let|for let|letting|affitto|in affitto|qera|me qera|qira|me qira|holiday let)\b/],
   ["buy", /\b(buy|buying|purchase|acquisto|acquistare|comprare|blej|blerje|te marr|invest|how much|sa kushton|cmimi|price)\b/],
 ];
 export function extractIntent(text, property) {
-  const t = fold(text);
+  // Strip email addresses first, so "newsletter@agency.com" in a real enquiry
+  // doesn't make it look like a newsletter.
+  const t = fold(text).replace(EMAIL_RE, " ");
   if (/unsubscribe|log in to see|newsletter|new views/.test(t)) return "other";
   for (const [intent, re] of INTENT_RULES) if (re.test(t)) {
     // "sa kushton zyra" for an office usually means rent
