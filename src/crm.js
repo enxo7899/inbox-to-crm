@@ -81,8 +81,12 @@ export function buildCrm(messages) {
 export function toCsv(contacts) {
   const cols = ["id", "name", "emails", "phones", "language", "intent", "property_type", "budget", "currency", "city", "bedrooms", "channels", "messages", "status"];
   const esc = (v) => {
-    const s = Array.isArray(v) ? v.join("; ") : v ?? "";
-    return /[",\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s);
+    let s = String(Array.isArray(v) ? v.join("; ") : v ?? "");
+    // Names and messages come from strangers. A cell starting with = + - @ is
+    // run as a formula by Excel and Sheets, so it is prefixed with ' (OWASP
+    // CSV injection advice). Plain numbers and phone numbers are left alone.
+    if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d\s;+]*$/.test(s)) s = "'" + s;
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [cols.join(","), ...contacts.map((c) => cols.map((k) => esc(c[k])).join(","))].join("\n");
 }

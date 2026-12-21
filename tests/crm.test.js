@@ -67,3 +67,12 @@ test("held-out accuracy stays above the bar", async () => {
   const out = JSON.parse(execFileSync("node", [new URL("../scripts/evaluate.mjs", import.meta.url).pathname, "--json"]));
   assert.ok(out.test.fieldAccuracy >= 0.95, `test accuracy ${out.test.fieldAccuracy}`);
 });
+
+test("CSV export can't be used to run a spreadsheet formula", () => {
+  const csv = toCsv([{ id: "C-001", name: '=HYPERLINK("http://evil.example","Click")', emails: ["@cmd@example.com"], phones: ["+355692345678"], budget: 120000, status: "ok" }]);
+  const row = csv.split("\n")[1];
+  assert.ok(row.includes(`"'=HYPERLINK(""http://evil.example"",""Click"")"`), row);
+  assert.ok(row.includes("'@cmd@example.com"));
+  assert.ok(row.includes(",+355692345678,"), "phone numbers stay as they are");
+  assert.ok(row.includes(",120000,"));
+});
