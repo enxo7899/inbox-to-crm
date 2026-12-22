@@ -54,18 +54,28 @@ The weak spot is **intent** on short follow-ups ("Is the flat in Durrës still f
 
 ```bash
 npm install
-npm test        # 23 tests incl. a held-out accuracy floor of 95%
+npm test        # 29 tests incl. a held-out accuracy floor of 95%
 npm run eval    # per-field accuracy with every mistake listed
 npm run dev     # demo on http://localhost:5174 (?select=m03 opens a message, ?own the paste box)
 npm run screenshots  # with dev running: regenerates docs/*.png, fails on console errors
 ANTHROPIC_API_KEY=… node llm/extract-llm.js   # optional: Claude second pass on the review queue
 ```
 
+### Import your own messages
+
+```bash
+node scripts/import.mjs data/messages.json > contacts.csv              # JSON array or JSONL of {id, channel, raw}
+npm run import -- inbox/ --out contacts.csv --review review.csv          # a folder of .eml / .txt files, one message each
+```
+
+The contacts CSV opens in Excel, Google Sheets or any CRM import screen; `review.csv` lists the messages a person should check, with the reason.
+
 | Path | What it is |
 |---|---|
 | `src/extract.js` | Field extraction and normalisation (no dependencies, runs in browser and Node) |
 | `src/crm.js` | De-duplication, merging into contacts, CSV export |
 | `scripts/evaluate.mjs` | Field-level accuracy against the labelled set |
+| `scripts/import.mjs` | Command line: messages (JSON, JSONL or a folder of .eml / .txt) to contacts CSV and review queue |
 | `llm/extract-llm.js` | Optional Claude extraction with structured outputs |
 | `data/messages.json` | 35 labelled messages (dev / test split) |
 
