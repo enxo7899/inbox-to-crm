@@ -1,6 +1,6 @@
 // Turns extracted messages into CRM contacts: the same person writing by
 // email, WhatsApp and the web form becomes one contact with one timeline.
-import { extract } from "./extract.js";
+import { extract, fold } from "./extract.js";
 
 class UnionFind {
   constructor() { this.p = new Map(); }
@@ -51,7 +51,12 @@ export function buildCrm(messages) {
     const latest = (f) => [...all].reverse().find((r) => r[f] !== null && r[f] !== undefined)?.[f] ?? null;
     const uniq = (f) => [...new Set(all.map((r) => r[f]).filter(Boolean))];
     const names = uniq("name").sort((a, b) => b.length - a.length);
-    const needsReview = msgs.some((m) => m.extracted.status === "review");
+    // Shared phone or email but different people (a family landline, an office
+    // inbox): merge them, but ask a person to check instead of filing silently.
+    // "Ana" and "Ana Hoxha" are the same person; "Ana Hoxha" and "Marco Rossi" are not.
+    const firstNames = new Set(names.map((n) => fold(n).split(/\s+/)[0]));
+    const nameClash = firstNames.size > 1;
+    const needsReview = nameClash || msgs.some((m) => m.extracted.status === "review");
     return {
       id: `C-${String(i + 1).padStart(3, "0")}`,
       name: names[0] ?? null,
@@ -71,7 +76,7 @@ export function buildCrm(messages) {
       messages: msgs.map((m) => m.id),
       merged: msgs.length > 1,
       status: needsReview ? "check" : "ok",
-      reasons: [...new Set(msgs.flatMap((m) => m.extracted.reasons))],
+      reasons: [...new Set([...msgs.flatMap((m) => m.extracted.reasons), ...(nameClash ? [`different names on one contact: ${names.join(" / ")}`] : [])])],
     };
   });
 

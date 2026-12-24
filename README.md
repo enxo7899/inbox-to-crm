@@ -54,7 +54,7 @@ The weak spot is **intent** on short follow-ups ("Is the flat in Durrës still f
 
 ```bash
 npm install
-npm test        # 29 tests incl. a held-out accuracy floor of 95%
+npm test        # 32 tests incl. a held-out accuracy floor of 95%
 npm run eval    # per-field accuracy with every mistake listed
 npm run dev     # demo on http://localhost:5174 (?select=m03 opens a message, ?own the paste box)
 npm run screenshots  # with dev running: regenerates docs/*.png, fails on console errors

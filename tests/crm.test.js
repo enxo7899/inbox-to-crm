@@ -76,3 +76,23 @@ test("CSV export can't be used to run a spreadsheet formula", () => {
   assert.ok(row.includes(",+355692345678,"), "phone numbers stay as they are");
   assert.ok(row.includes(",120000,"));
 });
+
+test("two different people sharing one phone are merged but sent for a person to check", () => {
+  const { contacts } = buildCrm([
+    { id: "a", channel: "email", raw: "From: Ana Hoxha <ana@example.com>\n\nLooking to rent a flat in Tirana. Tel 069 234 5678\n\nAna Hoxha" },
+    { id: "b", channel: "whatsapp", raw: "Hi, I'm Marco Rossi, want to buy a villa in Durres. 069 234 5678" },
+  ]);
+  assert.equal(contacts.length, 1);
+  assert.equal(contacts[0].status, "check");
+  assert.ok(contacts[0].reasons.some((r) => r.startsWith("different names on one contact")), contacts[0].reasons.join());
+});
+
+test("a short and a full version of the same name is not a clash", () => {
+  const { contacts } = buildCrm([
+    { id: "a", channel: "whatsapp", raw: "Hi, Ana here, any 2+1 flats to rent in Tirana? 069 234 5678" },
+    { id: "b", channel: "email", raw: "From: Ana Hoxha <ana@example.com>\n\nFollowing up on the flat, my number is 069 234 5678.\n\nAna Hoxha" },
+  ]);
+  assert.equal(contacts.length, 1);
+  assert.equal(contacts[0].name, "Ana Hoxha");
+  assert.ok(!contacts[0].reasons.some((r) => r.startsWith("different names")));
+});
