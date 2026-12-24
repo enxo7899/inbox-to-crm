@@ -70,3 +70,9 @@ test("property type, city and bedrooms across languages", () => {
   assert.equal(extractBedrooms("dy dhoma gjumi"), 2);
   assert.equal(detectLanguage("🙂👍"), null);
 });
+
+test("self-introductions at the start of a sentence are found", () => {
+  assert.equal(extractName("Hi, I'm Marco Rossi, want to buy a villa"), "Marco Rossi");
+  assert.equal(extractName("My name is Sara Leka."), "Sara Leka");
+  assert.equal(extractName("Buongiorno. Mi chiamo Giulia e cerco casa"), "Giulia");
+});

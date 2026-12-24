@@ -82,8 +82,9 @@ export function extractName(text) {
   const header = pick(/^From:\s*"?([^"<\n]+?)"?\s*<[^>]+>/im);
   // Self-introductions in three languages
   const intro =
-    pick(/\b(?:my name is|i am|i'm)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/) ||
-    pick(/\b(?:mi chiamo|sono)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/) ||
+    // Keywords match at the start of a sentence too ("I'm Marco"); the name itself must be capitalised.
+    pick(/\b(?:[Mm]y name is|[Ii] am|[Ii]'m)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/) ||
+    pick(/\b(?:[Mm]i chiamo|[Ss]ono)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/) ||
     pick(/\b(?:quhem|une jam|unë jam|jam)\s+([A-Z][a-zë]+(?:\s+[A-Z][a-zë]+)?)/) ||
     pick(/\b([A-Z][a-z]+)\s+(?:here|ketu|këtu)\b/) ||
     pick(/\b(?:its|it's)\s+([a-z]+)\s*$/i);
