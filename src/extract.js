@@ -229,6 +229,18 @@ export function extract(raw) {
   return { ...record, ...review(record, text) };
 }
 
+// Rough EUR value of each currency, only for sanity checks (not for display).
+const TO_EUR = { EUR: 1, GBP: 1.15, USD: 0.9, ALL: 0.01 };
+
+/** True when a budget can't be right for the intent: a monthly rent of 250,000 or a purchase for 500. */
+export function implausibleBudget(r) {
+  if (!r.budget || !r.currency || !TO_EUR[r.currency]) return false;
+  const eur = r.budget * TO_EUR[r.currency];
+  if (r.intent === "rent") return eur > 20000 || eur < 50;
+  if (r.intent === "buy") return eur < 5000;
+  return false;
+}
+
 /** Decide whether a person needs to look at this record before it enters the CRM. */
 export function review(r, text) {
   const reasons = [];
@@ -236,6 +248,7 @@ export function review(r, text) {
   if (!r.email && !r.phone) reasons.push("no contact details");
   if (!r.name) reasons.push("no name");
   if (r.budget && !r.currency) reasons.push("budget without currency");
+  if (implausibleBudget(r)) reasons.push(`budget doesn't fit a ${r.intent}: check the amount or the intent`);
   if (/\b(or|o|ose)\b/.test(fold(text)) && r.city && /saranda or vlora|vlora or saranda/i.test(text)) reasons.push("more than one city");
   return { status: reasons.length ? "review" : "auto", reasons };
 }

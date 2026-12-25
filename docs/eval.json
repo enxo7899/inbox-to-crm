@@ -34,9 +34,9 @@
       "city": 1,
       "bedrooms": 1
     },
-    "auto": 13,
+    "auto": 11,
     "autoAllCorrect": 10,
-    "review": 1,
+    "review": 3,
     "ignored": 1
   }
 }

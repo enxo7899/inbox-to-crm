@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extract, extractEmail, extractName, detectLanguage, extractIntent, extractProperty, extractCity, extractBedrooms } from "../src/extract.js";
+import { extract, implausibleBudget, extractEmail, extractName, detectLanguage, extractIntent, extractProperty, extractCity, extractBedrooms } from "../src/extract.js";
 
 test("a full English enquiry is filed automatically with every field", () => {
   const r = extract("Hi, my name is John Smith. Looking to rent a 2 bed flat in Durres, around 600 EUR a month. john.smith@example.com");
@@ -75,4 +75,20 @@ test("self-introductions at the start of a sentence are found", () => {
   assert.equal(extractName("Hi, I'm Marco Rossi, want to buy a villa"), "Marco Rossi");
   assert.equal(extractName("My name is Sara Leka."), "Sara Leka");
   assert.equal(extractName("Buongiorno. Mi chiamo Giulia e cerco casa"), "Giulia");
+});
+
+test("a budget that can't fit the intent sends the record to review", () => {
+  assert.equal(implausibleBudget({ intent: "rent", budget: 300000, currency: "EUR" }), true, "300k a month");
+  assert.equal(implausibleBudget({ intent: "buy", budget: 800, currency: "EUR" }), true, "a flat for 800");
+  assert.equal(implausibleBudget({ intent: "rent", budget: 60000, currency: "ALL" }), false, "60,000 lekë is about €600 a month");
+  assert.equal(implausibleBudget({ intent: "buy", budget: 13000000, currency: "ALL" }), false);
+  assert.equal(implausibleBudget({ intent: "rent", budget: 900, currency: null }), false, "no currency is a different check");
+  const r = extract("Hi, my name is John Smith. Looking to rent a flat in Tirana, budget 250,000 EUR per month. john@example.com");
+  assert.equal(r.status, "review");
+  assert.ok(r.reasons.some((x) => x.startsWith("budget doesn't fit a rent")));
+});
+
+test("normal budgets for renting and buying are still filed automatically", () => {
+  assert.equal(extract("Hi, my name is John Smith. Looking to rent a 2 bed flat in Durres, around 600 EUR a month. john@example.com").status, "auto");
+  assert.equal(extract("Buongiorno, mi chiamo Giulia Rossi. Vorrei acquistare un appartamento a Tirana, budget 120 mila euro. Tel 338 123 4567").status, "auto");
 });
